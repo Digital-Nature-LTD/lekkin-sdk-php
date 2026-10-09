@@ -1,0 +1,46 @@
+{
+    "name": "lekkin/sdk",
+    "description": "PHP client for the LEKKIN public API (/v1)",
+    "type": "library",
+    "license": "proprietary",
+    "keywords": ["lekkin", "football", "grassroots", "api", "sdk"],
+    "require": {
+        "php": ">=8.1",
+        "ext-json": "*",
+        "php-http/discovery": "^1.19",
+        "psr/http-client": "^1.0",
+        "psr/http-factory": "^1.0",
+        "psr/http-message": "^1.1 || ^2.0"
+    },
+    "require-dev": {
+        "guzzlehttp/guzzle": "^7.8",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^10.5"
+    },
+    "suggest": {
+        "guzzlehttp/guzzle": "A PSR-18 HTTP client, found automatically if installed",
+        "symfony/http-client": "Another PSR-18 HTTP client (with nyholm/psr7)"
+    },
+    "autoload": {
+        "psr-4": {
+            "Lekkin\\Sdk\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Lekkin\\Sdk\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "generate": "php scripts/generate.php",
+        "update-spec": "sh scripts/update-spec",
+        "test": "phpunit",
+        "analyse": "phpstan analyse --no-progress --memory-limit=1G"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": false
+        }
+    }
+}

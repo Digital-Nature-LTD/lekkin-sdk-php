@@ -1,0 +1,23 @@
+<?php
+
+// Analysed by TypesTest, never run: each line marked ERROR must be a PHPStan
+// error, proving the generated PHPDoc shapes keep the client strictly typed.
+
+declare(strict_types=1);
+
+function misuse(Lekkin\Sdk\Lekkin $lekkin): string
+{
+    $lekkin->bookPitch('club', 'pitch', ['onDate' => '2026-10-12']); // ERROR: body is missing startsAt and endsAt
+    $lekkin->setAvailability('club', 'fixture', 'person', ['status' => 'perhaps']); // ERROR: not an availability status
+    $club = $lekkin->getClub('club');
+
+    return $club['secretary']; // ERROR: not a field of a club
+}
+
+function fine(Lekkin\Sdk\Lekkin $lekkin): string
+{
+    $lekkin->bookPitch('club', 'pitch', ['onDate' => '2026-10-12', 'startsAt' => '18:30', 'endsAt' => '19:30']);
+    $lekkin->setAvailability('club', 'fixture', 'person', ['status' => 'maybe']);
+
+    return $lekkin->getClub('club')['name'];
+}

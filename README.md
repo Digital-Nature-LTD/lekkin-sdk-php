@@ -1,3 +1,221 @@
 # LEKKIN SDK for PHP
 
-A typed client for the LEKKIN public API (`/v1`). Work in progress.
+A typed client for the LEKKIN public API (`/v1`): read a club's teams, squads,
+fixtures, results and pitches, and add players, record availability, submit
+results and book pitches, from your own website or systems.
+
+The client is **generated from the API's OpenAPI spec**: one method per
+operation, with PHPDoc array shapes for every request and response, so PHPStan,
+Psalm and your editor check what you send and read. PHP 8.1+.
+
+> **Server-side only.** An API key acts for the club. Keep it out of anything
+> a browser can see.
+
+## Install
+
+The package is not on Packagist yet (see [Publishing](#publishing)). Install it
+from GitHub; you need read access to this repository while it is private.
+
+```json
+{
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/Digital-Nature-LTD/lekkin-sdk-php" }
+    ]
+}
+```
+
+```bash
+composer require lekkin/sdk:^1.0
+```
+
+It talks HTTP through any **PSR-18 client**. If you already have one (Guzzle,
+Symfony HttpClient with `nyholm/psr7`, …) it is found automatically; otherwise
+add one:
+
+```bash
+composer require guzzlehttp/guzzle
+```
+
+## Authentication
+
+Every request carries one of the club's API keys as a bearer token. A club
+admin creates an integration in LEKKIN's Developers app, gives it the
+permissions it needs, and issues a key. A key can only do what its integration
+was given, at its own club.
+
+```php
+use Lekkin\Sdk\Lekkin;
+
+$lekkin = new Lekkin(getenv('LEKKIN_API_KEY'));
+```
+
+## Sandbox and live
+
+The key decides which API you talk to:
+
+| Key | API | Base URL |
+|---|---|---|
+| `lk_live_…` | live | `https://api.lekkin.app` |
+| `lk_test_…` | sandbox | `https://api.sandbox.lekkin.app` |
+
+A key only works in its own environment, so the client picks the base URL from
+the key's prefix. Two options override it:
+
+```php
+use Lekkin\Sdk\Environment;
+
+// Say which environment you mean; naming the one the key does not belong to throws.
+new Lekkin($apiKey, Environment::Sandbox);
+
+// Any other URL: a local API, a proxy, a test stub.
+new Lekkin($apiKey, baseUrl: 'https://api.lekkin.local');
+```
+
+Pass `httpClient:` (and `requestFactory:` / `streamFactory:`) to choose the
+PSR-18 client yourself, e.g. one with a timeout or logging.
+
+## Calling the API
+
+Every `/v1` operation is a method named by its `operationId`. Path parameters
+are its arguments in order; a request body is an array; query parameters are an
+array last. Each method returns the decoded response body.
+
+### Clubs
+
+```php
+$club = $lekkin->getClub($clubId);
+echo $club['name'], ' ', $club['colours']['primary'];
+```
+
+### Teams and squads
+
+```php
+$teams = $lekkin->listTeams($clubId)['items'];
+$squad = $lekkin->listSquad($clubId, $teams[0]['id'])['items'];
+// A player is a name and a squad number.
+```
+
+### Fixtures and results
+
+```php
+$fixtures = $lekkin->listFixtures($clubId, [
+    'teamId' => $teamId,
+    'status' => 'scheduled',
+    'from' => '2026-10-01T00:00:00Z',
+])['items'];
+$fixture = $lekkin->getFixture($clubId, $fixtureId);
+
+$lekkin->putResult($clubId, $fixtureId, ['homeScore' => 3, 'awayScore' => 1]);
+```
+
+### Availability
+
+```php
+$lekkin->setAvailability($clubId, $fixtureId, $personId, [
+    'status' => 'unavailable',
+    'note' => 'On holiday',
+]);
+```
+
+### Players
+
+```php
+$lekkin->addPlayer($clubId, [
+    'teamId' => $teamId,
+    'player' => ['displayName' => 'Sam Patel', 'squadNumber' => 9],
+    'guardian' => ['displayName' => 'Priya Patel', 'email' => 'priya@example.com'],
+]);
+```
+
+### Pitches and bookings
+
+```php
+$pitches = $lekkin->listPitches($clubId)['items'];
+$days = $lekkin->pitchFreeBusy($clubId, $pitchId, ['from' => '2026-10-12', 'to' => '2026-10-18'])['days'];
+$bookings = $lekkin->listPitchBookings($clubId, $pitchId, ['from' => '2026-10-12'])['items'];
+
+$booking = $lekkin->bookPitch($clubId, $pitchId, [
+    'onDate' => '2026-10-12',
+    'startsAt' => '18:30',
+    'endsAt' => '19:30',
+]);
+```
+
+Every method carries the spec's summary as its PHPDoc. `$lekkin->call('getClub',
+['clubId' => $clubId])` is the same call by name.
+
+## Errors
+
+Any status outside 2xx throws a `Lekkin\Sdk\LekkinException`: `getStatus()`
+(also `getCode()`) is the HTTP status, `getMessage()` the API's own sentence,
+`getError()` the HTTP reason, `getApiCode()` a code where the API needs to tell
+reasons apart (e.g. `not_enabled` when the club has not turned API access on),
+and `getBody()` the decoded body.
+
+```php
+use Lekkin\Sdk\LekkinException;
+
+try {
+    $lekkin->bookPitch($clubId, $pitchId, $slot);
+} catch (LekkinException $e) {
+    if ($e->getStatus() === 409) {
+        // the slot is taken
+    }
+    throw $e;
+}
+```
+
+What the statuses mean: `401` no key, an unknown or revoked key, or a key from
+the other environment; `403` the key may not do this here, or API access is not
+enabled; `400` a request the API refused (e.g. booking outside a pitch's open
+hours); `402` the club lacks the add-on the operation needs (pitch booking);
+`409` a conflict (the slot is taken). A network failure throws the PSR-18
+client's own `ClientExceptionInterface`.
+
+## The `/v1` compatibility promise
+
+`/v1` is a separate, curated set of routes kept stable for outside systems,
+which cannot be redeployed when LEKKIN changes its mind. Within `/v1`:
+
+- a published response shape only **grows**: new fields and new operations may
+  appear, so ignore keys you do not know;
+- nothing is removed or retyped; a change like that is a new API version
+  (`/v2`), and `/v1` keeps working.
+
+## Versions
+
+This package's **major version is the API version**: `1.x` talks to `/v1`. A
+`/v2` would be `2.0.0` of this package.
+
+Within `1.x`, a **minor** release follows the `/v1` spec growing (a new
+operation or field), and a **patch** release fixes the client itself. As the
+spec only grows, upgrading within `1.x` never breaks your code.
+
+## Development
+
+```bash
+composer install
+composer analyse   # PHPStan over src/
+composer test      # PHPUnit, against a local stub server (php -S), never a real API
+```
+
+`tests/TypesTest.php` runs PHPStan over `tests/types/misuse.php` and checks it
+flags exactly the misuses marked there, so the generated shapes stay strict.
+
+The spec is committed in `spec/openapi.json`; everything in `src/Generated/` is
+derived from it by `scripts/generate.php`. To pick up a new version of the API:
+
+```bash
+composer update-spec   # fetches https://api.lekkin.app/v1/openapi.json and regenerates
+# or from another API:
+LEKKIN_SPEC_URL=https://api.lekkin.local/v1/openapi.json composer update-spec
+```
+
+Then read the diff and release per [Versions](#versions). CI fails if
+`src/Generated/` does not match the committed spec, so never edit it by hand.
+
+## Publishing
+
+Not yet. There is no release job: the package will be published to Packagist
+as `lekkin/sdk` when this repository goes public. Until then, install from
+GitHub as above.
