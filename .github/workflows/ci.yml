@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    name: Analyse & test (PHP ${{ matrix.php }})
+    # CI, not a deploy: GitHub-hosted, so it never queues a deploy on our runner.
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ['8.1', '8.3', '8.4']
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Generated code matches the committed spec
+        run: |
+          composer generate
+          git diff --exit-code -- src/Generated
+
+      - name: Static analysis
+        run: composer analyse
+
+      - name: Test
+        run: composer test

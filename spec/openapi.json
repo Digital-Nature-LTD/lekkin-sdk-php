@@ -1,0 +1,2040 @@
+{
+    "openapi": "3.1.0",
+    "info": {
+        "title": "LEKKIN API",
+        "version": "v1",
+        "description": "Read a club's teams, squads, fixtures, results and pitches from your own website or systems, and from them add players, record availability, submit results and book pitches. Every request carries one of the club's API keys: `Authorization: Bearer lk_live_…`, or `lk_test_…` against the sandbox. A key can only do what its integration was given, at its own club."
+    },
+    "security": [
+        {
+            "apiKey": []
+        }
+    ],
+    "paths": {
+        "/v1/clubs/{clubId}": {
+            "get": {
+                "operationId": "getClub",
+                "summary": "The club",
+                "tags": [
+                    "Clubs"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "A club",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "description": "A club",
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "shortName",
+                                        "sport",
+                                        "colours"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "name": {
+                                            "type": "string"
+                                        },
+                                        "shortName": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "sport": {
+                                            "type": "string"
+                                        },
+                                        "colours": {
+                                            "type": "object",
+                                            "required": [
+                                                "primary",
+                                                "secondary"
+                                            ],
+                                            "properties": {
+                                                "primary": {
+                                                    "anyOf": [
+                                                        {
+                                                            "description": "Hex, e.g. #0B5563",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "secondary": {
+                                                    "anyOf": [
+                                                        {
+                                                            "description": "Hex, e.g. #F2C14E",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/fixtures": {
+            "get": {
+                "operationId": "listFixtures",
+                "summary": "Every fixture the club's teams play, oldest first",
+                "tags": [
+                    "Fixtures"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "teamId",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "maxLength": 20,
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "description": "Kick-off at or after",
+                        "schema": {
+                            "format": "date-time",
+                            "description": "Kick-off at or after",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "description": "Kick-off before",
+                        "schema": {
+                            "format": "date-time",
+                            "description": "Kick-off before",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "description": "Home side first, then away; the score is home–away",
+                                                "type": "object",
+                                                "required": [
+                                                    "id",
+                                                    "kickoffAt",
+                                                    "status",
+                                                    "competition",
+                                                    "season",
+                                                    "home",
+                                                    "away",
+                                                    "venue",
+                                                    "result"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "kickoffAt": {
+                                                        "anyOf": [
+                                                            {
+                                                                "format": "date-time",
+                                                                "type": "string"
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "description": "scheduled, played, postponed, abandoned or cancelled",
+                                                        "type": "string"
+                                                    },
+                                                    "competition": {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "season": {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "id",
+                                                            "name"
+                                                        ],
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "string"
+                                                            },
+                                                            "name": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "home": {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "teamId",
+                                                            "teamName",
+                                                            "clubId",
+                                                            "clubName",
+                                                            "fullName"
+                                                        ],
+                                                        "properties": {
+                                                            "teamId": {
+                                                                "type": "string"
+                                                            },
+                                                            "teamName": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "clubId": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "clubName": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "fullName": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "away": {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "teamId",
+                                                            "teamName",
+                                                            "clubId",
+                                                            "clubName",
+                                                            "fullName"
+                                                        ],
+                                                        "properties": {
+                                                            "teamId": {
+                                                                "type": "string"
+                                                            },
+                                                            "teamName": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "clubId": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "clubName": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            },
+                                                            "fullName": {
+                                                                "anyOf": [
+                                                                    {
+                                                                        "type": "string"
+                                                                    },
+                                                                    {
+                                                                        "type": "null"
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "venue": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "required": [
+                                                                    "name",
+                                                                    "addressLine1",
+                                                                    "addressLine2",
+                                                                    "town",
+                                                                    "postcode"
+                                                                ],
+                                                                "properties": {
+                                                                    "name": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "addressLine1": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "addressLine2": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "town": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "postcode": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    }
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    },
+                                                    "result": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "required": [
+                                                                    "homeScore",
+                                                                    "awayScore",
+                                                                    "afterExtraTime",
+                                                                    "homePenalties",
+                                                                    "awayPenalties",
+                                                                    "trust"
+                                                                ],
+                                                                "properties": {
+                                                                    "homeScore": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "awayScore": {
+                                                                        "type": "integer"
+                                                                    },
+                                                                    "afterExtraTime": {
+                                                                        "type": "boolean"
+                                                                    },
+                                                                    "homePenalties": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "awayPenalties": {
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "trust": {
+                                                                        "description": "submitted, confirmed or contested",
+                                                                        "type": "string"
+                                                                    }
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/fixtures/{fixtureId}": {
+            "get": {
+                "operationId": "getFixture",
+                "summary": "One fixture the club plays, with its result as it stands",
+                "description": "What a `fixture.result.changed` webhook points at: fetch this for the result after the change.",
+                "tags": [
+                    "Fixtures"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "fixtureId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Home side first, then away; the score is home–away",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "description": "Home side first, then away; the score is home–away",
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "kickoffAt",
+                                        "status",
+                                        "competition",
+                                        "season",
+                                        "home",
+                                        "away",
+                                        "venue",
+                                        "result"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "kickoffAt": {
+                                            "anyOf": [
+                                                {
+                                                    "format": "date-time",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "status": {
+                                            "description": "scheduled, played, postponed, abandoned or cancelled",
+                                            "type": "string"
+                                        },
+                                        "competition": {
+                                            "type": "object",
+                                            "required": [
+                                                "id",
+                                                "name"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "season": {
+                                            "type": "object",
+                                            "required": [
+                                                "id",
+                                                "name"
+                                            ],
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "home": {
+                                            "type": "object",
+                                            "required": [
+                                                "teamId",
+                                                "teamName",
+                                                "clubId",
+                                                "clubName",
+                                                "fullName"
+                                            ],
+                                            "properties": {
+                                                "teamId": {
+                                                    "type": "string"
+                                                },
+                                                "teamName": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "clubId": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "clubName": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "fullName": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "away": {
+                                            "type": "object",
+                                            "required": [
+                                                "teamId",
+                                                "teamName",
+                                                "clubId",
+                                                "clubName",
+                                                "fullName"
+                                            ],
+                                            "properties": {
+                                                "teamId": {
+                                                    "type": "string"
+                                                },
+                                                "teamName": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "clubId": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "clubName": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "fullName": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "venue": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "name",
+                                                        "addressLine1",
+                                                        "addressLine2",
+                                                        "town",
+                                                        "postcode"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "addressLine1": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "addressLine2": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "town": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "postcode": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "result": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "homeScore",
+                                                        "awayScore",
+                                                        "afterExtraTime",
+                                                        "homePenalties",
+                                                        "awayPenalties",
+                                                        "trust"
+                                                    ],
+                                                    "properties": {
+                                                        "homeScore": {
+                                                            "type": "integer"
+                                                        },
+                                                        "awayScore": {
+                                                            "type": "integer"
+                                                        },
+                                                        "afterExtraTime": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "homePenalties": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "integer"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "awayPenalties": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "integer"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "trust": {
+                                                            "description": "submitted, confirmed or contested",
+                                                            "type": "string"
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/fixtures/{fixtureId}/availability/{personId}": {
+            "put": {
+                "operationId": "setAvailability",
+                "summary": "Say whether a player in the club's squad can play in a fixture",
+                "tags": [
+                    "Availability"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "fixtureId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "personId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                    "status"
+                                ],
+                                "properties": {
+                                    "status": {
+                                        "anyOf": [
+                                            {
+                                                "const": "available",
+                                                "type": "string"
+                                            },
+                                            {
+                                                "const": "maybe",
+                                                "type": "string"
+                                            },
+                                            {
+                                                "const": "unavailable",
+                                                "type": "string"
+                                            }
+                                        ]
+                                    },
+                                    "note": {
+                                        "maxLength": 500,
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "fixtureId",
+                                        "personId",
+                                        "status",
+                                        "note",
+                                        "updatedAt"
+                                    ],
+                                    "properties": {
+                                        "fixtureId": {
+                                            "type": "string"
+                                        },
+                                        "personId": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "anyOf": [
+                                                {
+                                                    "const": "available",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "maybe",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "unavailable",
+                                                    "type": "string"
+                                                }
+                                            ]
+                                        },
+                                        "note": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "updatedAt": {
+                                            "format": "date-time",
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/fixtures/{fixtureId}/result": {
+            "put": {
+                "operationId": "putResult",
+                "summary": "Record the result of a fixture the club played, as the club's own entry",
+                "tags": [
+                    "Results"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "fixtureId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "homeScore",
+                                    "awayScore"
+                                ],
+                                "properties": {
+                                    "homeScore": {
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "awayScore": {
+                                        "minimum": 0,
+                                        "type": "integer"
+                                    },
+                                    "afterExtraTime": {
+                                        "type": "boolean"
+                                    },
+                                    "homePenalties": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    },
+                                    "awayPenalties": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "homeScore",
+                                        "awayScore",
+                                        "afterExtraTime",
+                                        "homePenalties",
+                                        "awayPenalties",
+                                        "trust",
+                                        "outcome"
+                                    ],
+                                    "properties": {
+                                        "homeScore": {
+                                            "type": "integer"
+                                        },
+                                        "awayScore": {
+                                            "type": "integer"
+                                        },
+                                        "afterExtraTime": {
+                                            "type": "boolean"
+                                        },
+                                        "homePenalties": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "awayPenalties": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "trust": {
+                                            "description": "submitted, confirmed or contested",
+                                            "type": "string"
+                                        },
+                                        "outcome": {
+                                            "anyOf": [
+                                                {
+                                                    "const": "submitted",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "amended",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "confirmed",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "unchanged",
+                                                    "type": "string"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/pitches": {
+            "get": {
+                "operationId": "listPitches",
+                "summary": "The club's pitches",
+                "tags": [
+                    "Pitches"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "venueId",
+                                                    "venueName"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "venueId": {
+                                                        "type": "string"
+                                                    },
+                                                    "venueName": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/pitches/{pitchId}/bookings": {
+            "get": {
+                "operationId": "listPitchBookings",
+                "summary": "A pitch's bookings in a date range: when, their status, and the home match each is for. Never who booked",
+                "description": "The same list the club's facilities app reads, minimised: no titles, names or prices. What a `booking.changed` webhook points at.",
+                "tags": [
+                    "Pitches"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "pitchId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "id",
+                                                    "pitchId",
+                                                    "onDate",
+                                                    "startsAt",
+                                                    "endsAt",
+                                                    "status",
+                                                    "fixtureId"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "pitchId": {
+                                                        "type": "string"
+                                                    },
+                                                    "onDate": {
+                                                        "type": "string"
+                                                    },
+                                                    "startsAt": {
+                                                        "type": "string"
+                                                    },
+                                                    "endsAt": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "fixtureId": {
+                                                        "description": "The home match this booking is for, if it is for one",
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "string"
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "bookPitch",
+                "summary": "Book a free slot on one of the club's pitches",
+                "description": "Confirmed at once and priced at the club's rates. Refused (409) if the slot is taken, and (400) outside the pitch's open hours: unlike somebody at the club, an integration cannot book outside them. Needs the club's pitch booking add-on (402 otherwise).",
+                "tags": [
+                    "Pitches"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "pitchId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                    "onDate",
+                                    "startsAt",
+                                    "endsAt"
+                                ],
+                                "properties": {
+                                    "onDate": {
+                                        "format": "date",
+                                        "type": "string"
+                                    },
+                                    "startsAt": {
+                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                                        "description": "24-hour, e.g. 18:30",
+                                        "type": "string"
+                                    },
+                                    "endsAt": {
+                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                                        "description": "24-hour, e.g. 18:30",
+                                        "type": "string"
+                                    },
+                                    "title": {
+                                        "maxLength": 200,
+                                        "type": "string"
+                                    },
+                                    "notes": {
+                                        "maxLength": 2000,
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "pitchId",
+                                        "onDate",
+                                        "startsAt",
+                                        "endsAt",
+                                        "status",
+                                        "title",
+                                        "pricePence"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "pitchId": {
+                                            "type": "string"
+                                        },
+                                        "onDate": {
+                                            "type": "string"
+                                        },
+                                        "startsAt": {
+                                            "type": "string"
+                                        },
+                                        "endsAt": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "pricePence": {
+                                            "description": "At the club's rates when booked",
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/pitches/{pitchId}/free-busy": {
+            "get": {
+                "operationId": "pitchFreeBusy",
+                "summary": "A pitch's open hours, what is taken and what is free, per date. Never who booked",
+                "tags": [
+                    "Pitches"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "pitchId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "days"
+                                    ],
+                                    "properties": {
+                                        "days": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "date",
+                                                    "open",
+                                                    "busy",
+                                                    "free"
+                                                ],
+                                                "properties": {
+                                                    "date": {
+                                                        "type": "string"
+                                                    },
+                                                    "open": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "startsAt",
+                                                                "endsAt"
+                                                            ],
+                                                            "properties": {
+                                                                "startsAt": {
+                                                                    "type": "string"
+                                                                },
+                                                                "endsAt": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "busy": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "startsAt",
+                                                                "endsAt"
+                                                            ],
+                                                            "properties": {
+                                                                "startsAt": {
+                                                                    "type": "string"
+                                                                },
+                                                                "endsAt": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "free": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "startsAt",
+                                                                "endsAt"
+                                                            ],
+                                                            "properties": {
+                                                                "startsAt": {
+                                                                    "type": "string"
+                                                                },
+                                                                "endsAt": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/players": {
+            "post": {
+                "operationId": "addPlayer",
+                "summary": "Add a player to a team, and optionally their guardian",
+                "description": "Exactly what inviting a player does in the club app. Somebody new is added at once; anybody given an email address is invited by email; and somebody who already has a LEKKIN account joins only when they accept, so a key can never attach an existing person to the club on its own.",
+                "tags": [
+                    "Players"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                    "teamId",
+                                    "player"
+                                ],
+                                "properties": {
+                                    "teamId": {
+                                        "format": "uuid",
+                                        "type": "string"
+                                    },
+                                    "startsOn": {
+                                        "format": "date",
+                                        "type": "string"
+                                    },
+                                    "player": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                            "displayName"
+                                        ],
+                                        "properties": {
+                                            "displayName": {
+                                                "minLength": 1,
+                                                "maxLength": 200,
+                                                "type": "string"
+                                            },
+                                            "email": {
+                                                "format": "email",
+                                                "maxLength": 320,
+                                                "description": "If given, they are invited to LEKKIN by email",
+                                                "type": "string"
+                                            },
+                                            "dateOfBirth": {
+                                                "format": "date",
+                                                "description": "Set only if this creates them: an existing LEKKIN account keeps its own",
+                                                "type": "string"
+                                            },
+                                            "squadNumber": {
+                                                "minimum": 1,
+                                                "maximum": 999,
+                                                "description": "Left off if another current member of the team wears it",
+                                                "type": "integer"
+                                            }
+                                        }
+                                    },
+                                    "guardian": {
+                                        "additionalProperties": false,
+                                        "type": "object",
+                                        "required": [
+                                            "displayName"
+                                        ],
+                                        "properties": {
+                                            "displayName": {
+                                                "minLength": 1,
+                                                "maxLength": 200,
+                                                "type": "string"
+                                            },
+                                            "email": {
+                                                "format": "email",
+                                                "maxLength": 320,
+                                                "description": "If given, they are invited to LEKKIN by email",
+                                                "type": "string"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "invitationId",
+                                        "player",
+                                        "guardian",
+                                        "emailed"
+                                    ],
+                                    "properties": {
+                                        "invitationId": {
+                                            "type": "string"
+                                        },
+                                        "player": {
+                                            "type": "object",
+                                            "required": [
+                                                "status",
+                                                "personId"
+                                            ],
+                                            "properties": {
+                                                "status": {
+                                                    "description": "`added`: in the squad now. `awaiting-acceptance`: they already have a LEKKIN account, and join when they accept the emailed invitation.",
+                                                    "anyOf": [
+                                                        {
+                                                            "const": "added",
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "const": "awaiting-acceptance",
+                                                            "type": "string"
+                                                        }
+                                                    ]
+                                                },
+                                                "personId": {
+                                                    "description": "Once added. Null while an existing account has yet to accept.",
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "string"
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "guardian": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "status"
+                                                    ],
+                                                    "properties": {
+                                                        "status": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "const": "linked",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "awaiting-acceptance",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "awaiting-player",
+                                                                    "type": "string"
+                                                                }
+                                                            ]
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "emailed": {
+                                            "description": "How many invitations were emailed",
+                                            "type": "integer"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/teams": {
+            "get": {
+                "operationId": "listTeams",
+                "summary": "The club's teams",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "clubName",
+                                                    "fullName",
+                                                    "ageGroup",
+                                                    "gender",
+                                                    "sport"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "description": "The team on its own, e.g. \"Under 12s\"",
+                                                        "type": "string"
+                                                    },
+                                                    "clubName": {
+                                                        "type": "string"
+                                                    },
+                                                    "fullName": {
+                                                        "description": "Club and team together, e.g. \"Riverside FC Under 12s\". Show this one.",
+                                                        "type": "string"
+                                                    },
+                                                    "ageGroup": {
+                                                        "type": "string"
+                                                    },
+                                                    "gender": {
+                                                        "type": "string"
+                                                    },
+                                                    "sport": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/teams/{teamId}/squad": {
+            "get": {
+                "operationId": "listSquad",
+                "summary": "A team's current squad: names and squad numbers only",
+                "tags": [
+                    "Teams"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "teamId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "personId",
+                                                    "name",
+                                                    "squadNumber"
+                                                ],
+                                                "properties": {
+                                                    "personId": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "string"
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    },
+                                                    "squadNumber": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "integer"
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "apiKey": {
+                "type": "http",
+                "scheme": "bearer",
+                "description": "Your API key, sent as `Authorization: Bearer <key>`. Live keys work in production, test keys in the sandbox."
+            }
+        },
+        "schemas": {
+            "Error": {
+                "type": "object",
+                "properties": {
+                    "statusCode": {
+                        "type": "integer"
+                    },
+                    "error": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "code": {
+                        "type": "string",
+                        "description": "Present when the reason needs telling apart, e.g. `not_enabled`"
+                    }
+                },
+                "required": [
+                    "statusCode",
+                    "error",
+                    "message"
+                ]
+            }
+        },
+        "responses": {
+            "Unauthorized": {
+                "description": "No key, an unknown or revoked key, or a key from the other environment",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            },
+            "Forbidden": {
+                "description": "The key may not do this here, or API access is not enabled",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/Error"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
