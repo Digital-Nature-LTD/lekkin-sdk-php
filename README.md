@@ -122,10 +122,12 @@ $lekkin->setAvailability($clubId, $fixtureId, $personId, [
 ```php
 $lekkin->addPlayer($clubId, [
     'teamId' => $teamId,
-    'player' => ['displayName' => 'Sam Patel', 'squadNumber' => 9],
-    'guardian' => ['displayName' => 'Priya Patel', 'email' => 'priya@example.com'],
+    'player' => ['givenName' => 'Sam', 'familyName' => 'Patel', 'squadNumber' => 9],
+    'guardian' => ['givenName' => 'Priya', 'familyName' => 'Patel', 'email' => 'priya@example.com'],
 ]);
 ```
+
+Give each person a `givenName` and `familyName`. Add `displayName` only if they're known by another name (`'displayName' => 'Ronaldinho'`). A `displayName` on its own still works, as before: it is taken as the full name and split on its first space.
 
 ### Pitches and bookings
 
