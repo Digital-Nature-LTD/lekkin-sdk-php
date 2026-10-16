@@ -31,13 +31,17 @@ trait OperationMethods
      *     teamId: string,
      *     startsOn?: string,
      *     player: array{
-     *         displayName: string,
+     *         givenName?: string,
+     *         familyName?: string,
+     *         displayName?: string,
      *         email?: string,
      *         dateOfBirth?: string,
      *         squadNumber?: int
      *     },
      *     guardian?: array{
-     *         displayName: string,
+     *         givenName?: string,
+     *         familyName?: string,
+     *         displayName?: string,
      *         email?: string
      *     }
      * } $body

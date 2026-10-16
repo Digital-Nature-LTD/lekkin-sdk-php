@@ -1657,13 +1657,23 @@
                                     "player": {
                                         "additionalProperties": false,
                                         "type": "object",
-                                        "required": [
-                                            "displayName"
-                                        ],
                                         "properties": {
+                                            "givenName": {
+                                                "minLength": 1,
+                                                "maxLength": 100,
+                                                "description": "First name. With familyName, preferred over displayName alone",
+                                                "type": "string"
+                                            },
+                                            "familyName": {
+                                                "minLength": 1,
+                                                "maxLength": 100,
+                                                "description": "Last name",
+                                                "type": "string"
+                                            },
                                             "displayName": {
                                                 "minLength": 1,
                                                 "maxLength": 200,
+                                                "description": "With givenName and familyName: the name they are known by. Alone: their full name, split on its first space",
                                                 "type": "string"
                                             },
                                             "email": {
@@ -1688,13 +1698,23 @@
                                     "guardian": {
                                         "additionalProperties": false,
                                         "type": "object",
-                                        "required": [
-                                            "displayName"
-                                        ],
                                         "properties": {
+                                            "givenName": {
+                                                "minLength": 1,
+                                                "maxLength": 100,
+                                                "description": "First name. With familyName, preferred over displayName alone",
+                                                "type": "string"
+                                            },
+                                            "familyName": {
+                                                "minLength": 1,
+                                                "maxLength": 100,
+                                                "description": "Last name",
+                                                "type": "string"
+                                            },
                                             "displayName": {
                                                 "minLength": 1,
                                                 "maxLength": 200,
+                                                "description": "With givenName and familyName: the name they are known by. Alone: their full name, split on its first space",
                                                 "type": "string"
                                             },
                                             "email": {
