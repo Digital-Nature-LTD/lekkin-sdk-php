@@ -23,7 +23,7 @@ trait OperationMethods
     /**
      * Add a player to a team, and optionally their guardian
      *
-     * Exactly what inviting a player does in the club app. Somebody new is added at once; anybody given an email address is invited by email; and somebody who already has a LEKKIN account joins only when they accept, so a key can never attach an existing person to the club on its own.
+     * Exactly what inviting a player does in the club app. Somebody new is added at once; anybody given an email address is invited by email; and somebody who already has a LEKKIN account joins only when they accept, so a key can never attach an existing person to the club on its own. Refused (409, `code` `number-taken`, with the team's `takenNumbers`) when another current member of the team already wears the squad number given; nothing is added.
      *
      * `POST /v1/clubs/{clubId}/players`
      *

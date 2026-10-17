@@ -129,6 +129,8 @@ $lekkin->addPlayer($clubId, [
 
 Give each person a `givenName` and `familyName`. Add `displayName` only if they're known by another name (`'displayName' => 'Ronaldinho'`). A `displayName` on its own still works, as before: it is taken as the full name and split on its first space.
 
+A `squadNumber` another current member of that team already wears is refused: `409` with `code` `number-taken` and the team's `takenNumbers` in the body, and nobody is added. Choose another number, or leave it off.
+
 ### Pitches and bookings
 
 ```php
@@ -171,7 +173,7 @@ What the statuses mean: `401` no key, an unknown or revoked key, or a key from
 the other environment; `403` the key may not do this here, or API access is not
 enabled; `400` a request the API refused (e.g. booking outside a pitch's open
 hours); `402` the club lacks the add-on the operation needs (pitch booking);
-`409` a conflict (the slot is taken). A network failure throws the PSR-18
+`409` a conflict (the slot is taken, or the squad number is, `number-taken`). A network failure throws the PSR-18
 client's own `ClientExceptionInterface`.
 
 ## The `/v1` compatibility promise
