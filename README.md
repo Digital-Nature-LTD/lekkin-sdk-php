@@ -138,12 +138,17 @@ $pitches = $lekkin->listPitches($clubId)['items'];
 $days = $lekkin->pitchFreeBusy($clubId, $pitchId, ['from' => '2026-10-12', 'to' => '2026-10-18'])['days'];
 $bookings = $lekkin->listPitchBookings($clubId, $pitchId, ['from' => '2026-10-12'])['items'];
 
+// A pitch is booked by the SLOT: each day lists the pitch's booking slots,
+// free or taken. Book one free slot, its start and end exactly.
+$slot = current(array_filter($days[0]['slots'], fn ($s) => $s['free']));
 $booking = $lekkin->bookPitch($clubId, $pitchId, [
-    'onDate' => '2026-10-12',
-    'startsAt' => '18:30',
-    'endsAt' => '19:30',
+    'onDate' => $days[0]['date'],
+    'startsAt' => $slot['startsAt'],
+    'endsAt' => $slot['endsAt'],
 ]);
 ```
+
+A time that isn't one of the pitch's slots is refused with a `400`, and a taken slot with a `409`. Slots are set by the club (each set of hours has its own length and a gap between slots), so read them rather than assuming hours.
 
 Every method carries the spec's summary as its PHPDoc. `$lekkin->call('getClub',
 ['clubId' => $clubId])` is the same call by name.

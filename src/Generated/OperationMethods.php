@@ -66,7 +66,7 @@ trait OperationMethods
     /**
      * Book a free slot on one of the club's pitches
      *
-     * Confirmed at once and priced at the club's rates. Refused (409) if the slot is taken, and (400) outside the pitch's open hours: unlike somebody at the club, an integration cannot book outside them. Needs the club's pitch booking add-on (402 otherwise).
+     * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots`: refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
      *
      * `POST /v1/clubs/{clubId}/pitches/{pitchId}/bookings`
      *
@@ -326,7 +326,7 @@ trait OperationMethods
     }
 
     /**
-     * A pitch's open hours, what is taken and what is free, per date. Never who booked
+     * A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked
      *
      * `GET /v1/clubs/{clubId}/pitches/{pitchId}/free-busy`
      *
@@ -348,6 +348,11 @@ trait OperationMethods
      *         free: list<array{
      *             startsAt: string,
      *             endsAt: string
+     *         }>,
+     *         slots: list<array{
+     *             startsAt: string,
+     *             endsAt: string,
+     *             free: bool
      *         }>
      *     }>
      * }
