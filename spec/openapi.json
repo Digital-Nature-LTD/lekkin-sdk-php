@@ -1539,7 +1539,8 @@
                                                     "open",
                                                     "busy",
                                                     "free",
-                                                    "slots"
+                                                    "slots",
+                                                    "flexible"
                                                 ],
                                                 "properties": {
                                                     "date": {
@@ -1620,6 +1621,42 @@
                                                                 }
                                                             }
                                                         }
+                                                    },
+                                                    "flexible": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "required": [
+                                                                    "lengths"
+                                                                ],
+                                                                "properties": {
+                                                                    "lengths": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "required": [
+                                                                                "lengthMinutes",
+                                                                                "startsAt"
+                                                                            ],
+                                                                            "properties": {
+                                                                                "lengthMinutes": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "startsAt": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
                                                     }
                                                 }
                                             }

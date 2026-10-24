@@ -353,7 +353,13 @@ trait OperationMethods
      *             startsAt: string,
      *             endsAt: string,
      *             free: bool
-     *         }>
+     *         }>,
+     *         flexible: array{
+     *             lengths: list<array{
+     *                 lengthMinutes: int,
+     *                 startsAt: list<string>
+     *             }>
+     *         }|null
      *     }>
      * }
      * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status

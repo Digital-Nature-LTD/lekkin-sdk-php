@@ -150,6 +150,19 @@ $booking = $lekkin->bookPitch($clubId, $pitchId, [
 
 A time that isn't one of the pitch's slots is refused with a `400`, and a taken slot with a `409`. Slots are set by the club (each set of hours has its own length and a gap between slots), so read them rather than assuming hours.
 
+**A flexible pitch** has no slots: it is open for a window and booked at a start and length the hirer chooses, within the club's rules (a shortest and longest booking, the lengths offered, the mark starts snap to, and a gap kept between bookings). Its days carry `flexible['lengths']`: each length it offers, with the start times still free.
+
+```php
+$day = $days[0];
+if ($day['flexible'] !== null) {
+    $hour = current(array_filter($day['flexible']['lengths'], fn ($l) => $l['lengthMinutes'] === 60));
+    $startsAt = $hour['startsAt'][0] ?? null; // e.g. '09:30:00'
+    // endsAt is startsAt plus the length; book it as above.
+}
+```
+
+For a pitch let by slots, `flexible` is `null`.
+
 Every method carries the spec's summary as its PHPDoc. `$lekkin->call('getClub',
 ['clubId' => $clubId])` is the same call by name.
 
