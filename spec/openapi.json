@@ -1339,7 +1339,7 @@
             "post": {
                 "operationId": "bookPitch",
                 "summary": "Book a free slot on one of the club's pitches",
-                "description": "Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots`: refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).",
+                "description": "Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).",
                 "tags": [
                     "Pitches"
                 ],
