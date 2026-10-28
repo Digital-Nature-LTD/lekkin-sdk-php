@@ -66,7 +66,7 @@ trait OperationMethods
     /**
      * Book a free slot on one of the club's pitches
      *
-     * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots`: refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
+     * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
      *
      * `POST /v1/clubs/{clubId}/pitches/{pitchId}/bookings`
      *
@@ -353,7 +353,13 @@ trait OperationMethods
      *             startsAt: string,
      *             endsAt: string,
      *             free: bool
-     *         }>
+     *         }>,
+     *         flexible: array{
+     *             lengths: list<array{
+     *                 lengthMinutes: int,
+     *                 startsAt: list<string>
+     *             }>
+     *         }|null
      *     }>
      * }
      * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
