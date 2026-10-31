@@ -1,0 +1,27 @@
+# Dependabot auto-merge (lekkin#976): why these values is in the README of
+# Digital-Nature-LTD/shared-workflows, whose template this follows.
+version: 2
+updates:
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "05:00"
+      timezone: Europe/London
+    # A compromised release is usually caught and pulled within days; don't be
+    # the first to install it. GitHub skips cooldown for security updates.
+    cooldown:
+      semver-patch-days: 3
+      semver-minor-days: 7
+      semver-major-days: 14
+    # One PR (and so one deploy) a week for everything minor and patch. A major
+    # comes as its own PR, which is never merged automatically.
+    groups:
+      minor-and-patch:
+        applies-to: version-updates
+        update-types: [minor, patch]
+      security:
+        applies-to: security-updates
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
