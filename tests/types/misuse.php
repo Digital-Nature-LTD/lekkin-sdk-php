@@ -7,7 +7,7 @@ declare(strict_types=1);
 
 function misuse(Lekkin\Sdk\Lekkin $lekkin): string
 {
-    $lekkin->bookPitch('club', 'pitch', ['onDate' => '2026-10-12']); // ERROR: body is missing startsAt and endsAt
+    $lekkin->bookFacility('club', 'pitch', ['onDate' => '2026-10-12']); // ERROR: body is missing startsAt and endsAt
     $lekkin->setAvailability('club', 'fixture', 'person', ['status' => 'perhaps']); // ERROR: not an availability status
     $club = $lekkin->getClub('club');
 
@@ -16,7 +16,7 @@ function misuse(Lekkin\Sdk\Lekkin $lekkin): string
 
 function fine(Lekkin\Sdk\Lekkin $lekkin): string
 {
-    $lekkin->bookPitch('club', 'pitch', ['onDate' => '2026-10-12', 'startsAt' => '18:30', 'endsAt' => '19:30']);
+    $lekkin->bookFacility('club', 'pitch', ['onDate' => '2026-10-12', 'startsAt' => '18:30', 'endsAt' => '19:30']);
     $lekkin->setAvailability('club', 'fixture', 'person', ['status' => 'maybe']);
 
     return $lekkin->getClub('club')['name'];

@@ -15,7 +15,7 @@ use Psr\Http\Message\StreamFactoryInterface;
 
 /**
  * A client for the LEKKIN public API. Every /v1 operation is a method named by
- * its operationId (`getClub`, `listFixtures`, `bookPitch`, …), generated from
+ * its operationId (`getClub`, `listFixtures`, `bookFacility`, …), generated from
  * the spec, and every one of them goes through `call()`, the only place a
  * request is built.
  *

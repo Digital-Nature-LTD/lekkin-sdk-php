@@ -109,6 +109,671 @@
                 }
             }
         },
+        "/v1/clubs/{clubId}/facilities": {
+            "get": {
+                "operationId": "listFacilities",
+                "summary": "The club's pitches",
+                "tags": [
+                    "Facilities"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "venueId",
+                                                    "venueName"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "name": {
+                                                        "type": "string"
+                                                    },
+                                                    "venueId": {
+                                                        "type": "string"
+                                                    },
+                                                    "venueName": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/facilities/{facilityId}/bookings": {
+            "get": {
+                "operationId": "listFacilityBookings",
+                "summary": "A pitch's bookings in a date range: when, their status, and the home match each is for. Never who booked",
+                "description": "The same list the club's facilities app reads, minimised: no titles, names or prices. What a `booking.changed` webhook points at.",
+                "tags": [
+                    "Facilities"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "facilityId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "items"
+                                    ],
+                                    "properties": {
+                                        "items": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "id",
+                                                    "facilityId",
+                                                    "onDate",
+                                                    "startsAt",
+                                                    "endsAt",
+                                                    "status",
+                                                    "fixtureId"
+                                                ],
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "string"
+                                                    },
+                                                    "facilityId": {
+                                                        "type": "string"
+                                                    },
+                                                    "onDate": {
+                                                        "type": "string"
+                                                    },
+                                                    "startsAt": {
+                                                        "type": "string"
+                                                    },
+                                                    "endsAt": {
+                                                        "type": "string"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "fixtureId": {
+                                                        "description": "The home match this booking is for, if it is for one",
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "string"
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "bookFacility",
+                "summary": "Book a free slot on one of the club's pitches",
+                "description": "Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `facilityFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).",
+                "tags": [
+                    "Facilities"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "facilityId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                    "onDate",
+                                    "startsAt",
+                                    "endsAt"
+                                ],
+                                "properties": {
+                                    "onDate": {
+                                        "format": "date",
+                                        "type": "string"
+                                    },
+                                    "startsAt": {
+                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                                        "description": "24-hour, e.g. 18:30",
+                                        "type": "string"
+                                    },
+                                    "endsAt": {
+                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                                        "description": "24-hour, e.g. 18:30",
+                                        "type": "string"
+                                    },
+                                    "title": {
+                                        "maxLength": 200,
+                                        "type": "string"
+                                    },
+                                    "notes": {
+                                        "maxLength": 2000,
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "id",
+                                        "facilityId",
+                                        "onDate",
+                                        "startsAt",
+                                        "endsAt",
+                                        "status",
+                                        "title",
+                                        "pricePence"
+                                    ],
+                                    "properties": {
+                                        "id": {
+                                            "type": "string"
+                                        },
+                                        "facilityId": {
+                                            "type": "string"
+                                        },
+                                        "onDate": {
+                                            "type": "string"
+                                        },
+                                        "startsAt": {
+                                            "type": "string"
+                                        },
+                                        "endsAt": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "title": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "pricePence": {
+                                            "description": "At the club's rates when booked",
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/facilities/{facilityId}/free-busy": {
+            "get": {
+                "operationId": "facilityFreeBusy",
+                "summary": "A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked",
+                "tags": [
+                    "Facilities"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "facilityId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "format": "date",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "days"
+                                    ],
+                                    "properties": {
+                                        "days": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "required": [
+                                                    "date",
+                                                    "open",
+                                                    "busy",
+                                                    "free",
+                                                    "slots",
+                                                    "flexible"
+                                                ],
+                                                "properties": {
+                                                    "date": {
+                                                        "type": "string"
+                                                    },
+                                                    "open": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "startsAt",
+                                                                "endsAt"
+                                                            ],
+                                                            "properties": {
+                                                                "startsAt": {
+                                                                    "type": "string"
+                                                                },
+                                                                "endsAt": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "busy": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "startsAt",
+                                                                "endsAt"
+                                                            ],
+                                                            "properties": {
+                                                                "startsAt": {
+                                                                    "type": "string"
+                                                                },
+                                                                "endsAt": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "free": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "startsAt",
+                                                                "endsAt"
+                                                            ],
+                                                            "properties": {
+                                                                "startsAt": {
+                                                                    "type": "string"
+                                                                },
+                                                                "endsAt": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "slots": {
+                                                        "type": "array",
+                                                        "items": {
+                                                            "type": "object",
+                                                            "required": [
+                                                                "startsAt",
+                                                                "endsAt",
+                                                                "free"
+                                                            ],
+                                                            "properties": {
+                                                                "startsAt": {
+                                                                    "type": "string"
+                                                                },
+                                                                "endsAt": {
+                                                                    "type": "string"
+                                                                },
+                                                                "free": {
+                                                                    "type": "boolean"
+                                                                }
+                                                            }
+                                                        }
+                                                    },
+                                                    "flexible": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "required": [
+                                                                    "lengths"
+                                                                ],
+                                                                "properties": {
+                                                                    "lengths": {
+                                                                        "type": "array",
+                                                                        "items": {
+                                                                            "type": "object",
+                                                                            "required": [
+                                                                                "lengthMinutes",
+                                                                                "startsAt"
+                                                                            ],
+                                                                            "properties": {
+                                                                                "lengthMinutes": {
+                                                                                    "type": "integer"
+                                                                                },
+                                                                                "startsAt": {
+                                                                                    "type": "array",
+                                                                                    "items": {
+                                                                                        "type": "string"
+                                                                                    }
+                                                                                }
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
+        "/v1/clubs/{clubId}/facilities/{facilityId}/weekly-requests": {
+            "post": {
+                "operationId": "requestWeeklyFacility",
+                "summary": "Ask for the same slot every week, for the club to approve",
+                "description": "A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl` (or taken by Direct Debit, where the club offers it), or paid by a link emailed to them. Where the club needs a way to pay first, `paymentRequired` is true and the request waits for one. Needs the club's pitch booking add-on (402 otherwise).",
+                "tags": [
+                    "Facilities"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "facilityId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                    "fromDate",
+                                    "toDate",
+                                    "startsAt",
+                                    "endsAt",
+                                    "name",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "fromDate": {
+                                        "format": "date",
+                                        "type": "string"
+                                    },
+                                    "toDate": {
+                                        "format": "date",
+                                        "type": "string"
+                                    },
+                                    "startsAt": {
+                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                                        "description": "24-hour, e.g. 18:30",
+                                        "type": "string"
+                                    },
+                                    "endsAt": {
+                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                                        "description": "24-hour, e.g. 18:30",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "minLength": 1,
+                                        "maxLength": 200,
+                                        "description": "The hirer, as the club will see them",
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "format": "email",
+                                        "maxLength": 320,
+                                        "description": "Where the club's answer and the hirer's link are sent",
+                                        "type": "string"
+                                    },
+                                    "message": {
+                                        "maxLength": 2000,
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "weeks",
+                                        "totalPence",
+                                        "linkUrl",
+                                        "paymentRequired"
+                                    ],
+                                    "properties": {
+                                        "weeks": {
+                                            "description": "How many weeks were asked for",
+                                            "type": "integer"
+                                        },
+                                        "totalPence": {
+                                            "description": "Every week at the club's rates; null when nothing is priced",
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "linkUrl": {
+                                            "description": "The hirer's own page for this weekly booking: save a card, withdraw the request, cancel weeks. Give it to the hirer; it's also in the club's answer by email.",
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "paymentRequired": {
+                                            "description": "The club needs a way to pay first: the request reaches it only once the hirer saves a card (or Direct Debit) at `linkUrl`, and lapses if nothing is saved within 48 hours. Send the hirer there straight away.",
+                                            "type": "boolean"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
         "/v1/clubs/{clubId}/fixtures": {
             "get": {
                 "operationId": "listFixtures",
@@ -1136,671 +1801,6 @@
                                                     "type": "string"
                                                 }
                                             ]
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthorized"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    }
-                }
-            }
-        },
-        "/v1/clubs/{clubId}/pitches": {
-            "get": {
-                "operationId": "listPitches",
-                "summary": "The club's pitches",
-                "tags": [
-                    "Pitches"
-                ],
-                "parameters": [
-                    {
-                        "name": "clubId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "items"
-                                    ],
-                                    "properties": {
-                                        "items": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "required": [
-                                                    "id",
-                                                    "name",
-                                                    "venueId",
-                                                    "venueName"
-                                                ],
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "string"
-                                                    },
-                                                    "name": {
-                                                        "type": "string"
-                                                    },
-                                                    "venueId": {
-                                                        "type": "string"
-                                                    },
-                                                    "venueName": {
-                                                        "type": "string"
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthorized"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    }
-                }
-            }
-        },
-        "/v1/clubs/{clubId}/pitches/{pitchId}/bookings": {
-            "get": {
-                "operationId": "listPitchBookings",
-                "summary": "A pitch's bookings in a date range: when, their status, and the home match each is for. Never who booked",
-                "description": "The same list the club's facilities app reads, minimised: no titles, names or prices. What a `booking.changed` webhook points at.",
-                "tags": [
-                    "Pitches"
-                ],
-                "parameters": [
-                    {
-                        "name": "clubId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "pitchId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "from",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "format": "date",
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "to",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "format": "date",
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "items"
-                                    ],
-                                    "properties": {
-                                        "items": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "required": [
-                                                    "id",
-                                                    "pitchId",
-                                                    "onDate",
-                                                    "startsAt",
-                                                    "endsAt",
-                                                    "status",
-                                                    "fixtureId"
-                                                ],
-                                                "properties": {
-                                                    "id": {
-                                                        "type": "string"
-                                                    },
-                                                    "pitchId": {
-                                                        "type": "string"
-                                                    },
-                                                    "onDate": {
-                                                        "type": "string"
-                                                    },
-                                                    "startsAt": {
-                                                        "type": "string"
-                                                    },
-                                                    "endsAt": {
-                                                        "type": "string"
-                                                    },
-                                                    "status": {
-                                                        "type": "string"
-                                                    },
-                                                    "fixtureId": {
-                                                        "description": "The home match this booking is for, if it is for one",
-                                                        "anyOf": [
-                                                            {
-                                                                "type": "string"
-                                                            },
-                                                            {
-                                                                "type": "null"
-                                                            }
-                                                        ]
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthorized"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    }
-                }
-            },
-            "post": {
-                "operationId": "bookPitch",
-                "summary": "Book a free slot on one of the club's pitches",
-                "description": "Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).",
-                "tags": [
-                    "Pitches"
-                ],
-                "parameters": [
-                    {
-                        "name": "clubId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "pitchId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "additionalProperties": false,
-                                "type": "object",
-                                "required": [
-                                    "onDate",
-                                    "startsAt",
-                                    "endsAt"
-                                ],
-                                "properties": {
-                                    "onDate": {
-                                        "format": "date",
-                                        "type": "string"
-                                    },
-                                    "startsAt": {
-                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                                        "description": "24-hour, e.g. 18:30",
-                                        "type": "string"
-                                    },
-                                    "endsAt": {
-                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                                        "description": "24-hour, e.g. 18:30",
-                                        "type": "string"
-                                    },
-                                    "title": {
-                                        "maxLength": 200,
-                                        "type": "string"
-                                    },
-                                    "notes": {
-                                        "maxLength": 2000,
-                                        "type": "string"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "id",
-                                        "pitchId",
-                                        "onDate",
-                                        "startsAt",
-                                        "endsAt",
-                                        "status",
-                                        "title",
-                                        "pricePence"
-                                    ],
-                                    "properties": {
-                                        "id": {
-                                            "type": "string"
-                                        },
-                                        "pitchId": {
-                                            "type": "string"
-                                        },
-                                        "onDate": {
-                                            "type": "string"
-                                        },
-                                        "startsAt": {
-                                            "type": "string"
-                                        },
-                                        "endsAt": {
-                                            "type": "string"
-                                        },
-                                        "status": {
-                                            "type": "string"
-                                        },
-                                        "title": {
-                                            "anyOf": [
-                                                {
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
-                                        },
-                                        "pricePence": {
-                                            "description": "At the club's rates when booked",
-                                            "anyOf": [
-                                                {
-                                                    "type": "integer"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthorized"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    }
-                }
-            }
-        },
-        "/v1/clubs/{clubId}/pitches/{pitchId}/free-busy": {
-            "get": {
-                "operationId": "pitchFreeBusy",
-                "summary": "A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked",
-                "tags": [
-                    "Pitches"
-                ],
-                "parameters": [
-                    {
-                        "name": "clubId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "pitchId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "from",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "format": "date",
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "to",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "format": "date",
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "days"
-                                    ],
-                                    "properties": {
-                                        "days": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "object",
-                                                "required": [
-                                                    "date",
-                                                    "open",
-                                                    "busy",
-                                                    "free",
-                                                    "slots",
-                                                    "flexible"
-                                                ],
-                                                "properties": {
-                                                    "date": {
-                                                        "type": "string"
-                                                    },
-                                                    "open": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "object",
-                                                            "required": [
-                                                                "startsAt",
-                                                                "endsAt"
-                                                            ],
-                                                            "properties": {
-                                                                "startsAt": {
-                                                                    "type": "string"
-                                                                },
-                                                                "endsAt": {
-                                                                    "type": "string"
-                                                                }
-                                                            }
-                                                        }
-                                                    },
-                                                    "busy": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "object",
-                                                            "required": [
-                                                                "startsAt",
-                                                                "endsAt"
-                                                            ],
-                                                            "properties": {
-                                                                "startsAt": {
-                                                                    "type": "string"
-                                                                },
-                                                                "endsAt": {
-                                                                    "type": "string"
-                                                                }
-                                                            }
-                                                        }
-                                                    },
-                                                    "free": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "object",
-                                                            "required": [
-                                                                "startsAt",
-                                                                "endsAt"
-                                                            ],
-                                                            "properties": {
-                                                                "startsAt": {
-                                                                    "type": "string"
-                                                                },
-                                                                "endsAt": {
-                                                                    "type": "string"
-                                                                }
-                                                            }
-                                                        }
-                                                    },
-                                                    "slots": {
-                                                        "type": "array",
-                                                        "items": {
-                                                            "type": "object",
-                                                            "required": [
-                                                                "startsAt",
-                                                                "endsAt",
-                                                                "free"
-                                                            ],
-                                                            "properties": {
-                                                                "startsAt": {
-                                                                    "type": "string"
-                                                                },
-                                                                "endsAt": {
-                                                                    "type": "string"
-                                                                },
-                                                                "free": {
-                                                                    "type": "boolean"
-                                                                }
-                                                            }
-                                                        }
-                                                    },
-                                                    "flexible": {
-                                                        "anyOf": [
-                                                            {
-                                                                "type": "object",
-                                                                "required": [
-                                                                    "lengths"
-                                                                ],
-                                                                "properties": {
-                                                                    "lengths": {
-                                                                        "type": "array",
-                                                                        "items": {
-                                                                            "type": "object",
-                                                                            "required": [
-                                                                                "lengthMinutes",
-                                                                                "startsAt"
-                                                                            ],
-                                                                            "properties": {
-                                                                                "lengthMinutes": {
-                                                                                    "type": "integer"
-                                                                                },
-                                                                                "startsAt": {
-                                                                                    "type": "array",
-                                                                                    "items": {
-                                                                                        "type": "string"
-                                                                                    }
-                                                                                }
-                                                                            }
-                                                                        }
-                                                                    }
-                                                                }
-                                                            },
-                                                            {
-                                                                "type": "null"
-                                                            }
-                                                        ]
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Unauthorized"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Forbidden"
-                    }
-                }
-            }
-        },
-        "/v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests": {
-            "post": {
-                "operationId": "requestWeeklyPitch",
-                "summary": "Ask for the same slot every week, for the club to approve",
-                "description": "A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl` (or taken by Direct Debit, where the club offers it), or paid by a link emailed to them. Where the club needs a way to pay first, `paymentRequired` is true and the request waits for one. Needs the club's pitch booking add-on (402 otherwise).",
-                "tags": [
-                    "Pitches"
-                ],
-                "parameters": [
-                    {
-                        "name": "clubId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "pitchId",
-                        "in": "path",
-                        "required": true,
-                        "schema": {
-                            "format": "uuid",
-                            "type": "string"
-                        }
-                    }
-                ],
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "additionalProperties": false,
-                                "type": "object",
-                                "required": [
-                                    "fromDate",
-                                    "toDate",
-                                    "startsAt",
-                                    "endsAt",
-                                    "name",
-                                    "email"
-                                ],
-                                "properties": {
-                                    "fromDate": {
-                                        "format": "date",
-                                        "type": "string"
-                                    },
-                                    "toDate": {
-                                        "format": "date",
-                                        "type": "string"
-                                    },
-                                    "startsAt": {
-                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                                        "description": "24-hour, e.g. 18:30",
-                                        "type": "string"
-                                    },
-                                    "endsAt": {
-                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                                        "description": "24-hour, e.g. 18:30",
-                                        "type": "string"
-                                    },
-                                    "name": {
-                                        "minLength": 1,
-                                        "maxLength": 200,
-                                        "description": "The hirer, as the club will see them",
-                                        "type": "string"
-                                    },
-                                    "email": {
-                                        "format": "email",
-                                        "maxLength": 320,
-                                        "description": "Where the club's answer and the hirer's link are sent",
-                                        "type": "string"
-                                    },
-                                    "message": {
-                                        "maxLength": 2000,
-                                        "type": "string"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "201": {
-                        "description": "OK",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "required": [
-                                        "weeks",
-                                        "totalPence",
-                                        "linkUrl",
-                                        "paymentRequired"
-                                    ],
-                                    "properties": {
-                                        "weeks": {
-                                            "description": "How many weeks were asked for",
-                                            "type": "integer"
-                                        },
-                                        "totalPence": {
-                                            "description": "Every week at the club's rates; null when nothing is priced",
-                                            "anyOf": [
-                                                {
-                                                    "type": "integer"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
-                                        },
-                                        "linkUrl": {
-                                            "description": "The hirer's own page for this weekly booking: save a card, withdraw the request, cancel weeks. Give it to the hirer; it's also in the club's answer by email.",
-                                            "anyOf": [
-                                                {
-                                                    "type": "string"
-                                                },
-                                                {
-                                                    "type": "null"
-                                                }
-                                            ]
-                                        },
-                                        "paymentRequired": {
-                                            "description": "The club needs a way to pay first: the request reaches it only once the hirer saves a card (or Direct Debit) at `linkUrl`, and lapses if nothing is saved within 48 hours. Send the hirer there straight away.",
-                                            "type": "boolean"
                                         }
                                     }
                                 }

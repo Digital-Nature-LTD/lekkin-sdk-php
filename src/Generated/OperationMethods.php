@@ -66,9 +66,9 @@ trait OperationMethods
     /**
      * Book a free slot on one of the club's pitches
      *
-     * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `pitchFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
+     * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `facilityFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
      *
-     * `POST /v1/clubs/{clubId}/pitches/{pitchId}/bookings`
+     * `POST /v1/clubs/{clubId}/facilities/{facilityId}/bookings`
      *
      * @param array{
      *     onDate: string,
@@ -79,7 +79,7 @@ trait OperationMethods
      * } $body
      * @return array{
      *     id: string,
-     *     pitchId: string,
+     *     facilityId: string,
      *     onDate: string,
      *     startsAt: string,
      *     endsAt: string,
@@ -89,9 +89,53 @@ trait OperationMethods
      * }
      * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
      */
-    public function bookPitch(string $clubId, string $pitchId, array $body): array
+    public function bookFacility(string $clubId, string $facilityId, array $body): array
     {
-        return $this->call('bookPitch', ['clubId' => $clubId, 'pitchId' => $pitchId], [], $body);
+        return $this->call('bookFacility', ['clubId' => $clubId, 'facilityId' => $facilityId], [], $body);
+    }
+
+    /**
+     * A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked
+     *
+     * `GET /v1/clubs/{clubId}/facilities/{facilityId}/free-busy`
+     *
+     * @param array{
+     *     from?: string,
+     *     to?: string
+     * } $query
+     * @return array{
+     *     days: list<array{
+     *         date: string,
+     *         open: list<array{
+     *             startsAt: string,
+     *             endsAt: string
+     *         }>,
+     *         busy: list<array{
+     *             startsAt: string,
+     *             endsAt: string
+     *         }>,
+     *         free: list<array{
+     *             startsAt: string,
+     *             endsAt: string
+     *         }>,
+     *         slots: list<array{
+     *             startsAt: string,
+     *             endsAt: string,
+     *             free: bool
+     *         }>,
+     *         flexible: array{
+     *             lengths: list<array{
+     *                 lengthMinutes: int,
+     *                 startsAt: list<string>
+     *             }>
+     *         }|null
+     *     }>
+     * }
+     * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
+     */
+    public function facilityFreeBusy(string $clubId, string $facilityId, array $query = []): array
+    {
+        return $this->call('facilityFreeBusy', ['clubId' => $clubId, 'facilityId' => $facilityId], $query, null);
     }
 
     /**
@@ -173,6 +217,55 @@ trait OperationMethods
     }
 
     /**
+     * The club's pitches
+     *
+     * `GET /v1/clubs/{clubId}/facilities`
+     *
+     * @return array{
+     *     items: list<array{
+     *         id: string,
+     *         name: string,
+     *         venueId: string,
+     *         venueName: string
+     *     }>
+     * }
+     * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
+     */
+    public function listFacilities(string $clubId): array
+    {
+        return $this->call('listFacilities', ['clubId' => $clubId], [], null);
+    }
+
+    /**
+     * A pitch's bookings in a date range: when, their status, and the home match each is for. Never who booked
+     *
+     * The same list the club's facilities app reads, minimised: no titles, names or prices. What a `booking.changed` webhook points at.
+     *
+     * `GET /v1/clubs/{clubId}/facilities/{facilityId}/bookings`
+     *
+     * @param array{
+     *     from?: string,
+     *     to?: string
+     * } $query
+     * @return array{
+     *     items: list<array{
+     *         id: string,
+     *         facilityId: string,
+     *         onDate: string,
+     *         startsAt: string,
+     *         endsAt: string,
+     *         status: string,
+     *         fixtureId: string|null
+     *     }>
+     * }
+     * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
+     */
+    public function listFacilityBookings(string $clubId, string $facilityId, array $query = []): array
+    {
+        return $this->call('listFacilityBookings', ['clubId' => $clubId, 'facilityId' => $facilityId], $query, null);
+    }
+
+    /**
      * Every fixture the club's teams play, oldest first
      *
      * `GET /v1/clubs/{clubId}/fixtures`
@@ -235,55 +328,6 @@ trait OperationMethods
     }
 
     /**
-     * A pitch's bookings in a date range: when, their status, and the home match each is for. Never who booked
-     *
-     * The same list the club's facilities app reads, minimised: no titles, names or prices. What a `booking.changed` webhook points at.
-     *
-     * `GET /v1/clubs/{clubId}/pitches/{pitchId}/bookings`
-     *
-     * @param array{
-     *     from?: string,
-     *     to?: string
-     * } $query
-     * @return array{
-     *     items: list<array{
-     *         id: string,
-     *         pitchId: string,
-     *         onDate: string,
-     *         startsAt: string,
-     *         endsAt: string,
-     *         status: string,
-     *         fixtureId: string|null
-     *     }>
-     * }
-     * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
-     */
-    public function listPitchBookings(string $clubId, string $pitchId, array $query = []): array
-    {
-        return $this->call('listPitchBookings', ['clubId' => $clubId, 'pitchId' => $pitchId], $query, null);
-    }
-
-    /**
-     * The club's pitches
-     *
-     * `GET /v1/clubs/{clubId}/pitches`
-     *
-     * @return array{
-     *     items: list<array{
-     *         id: string,
-     *         name: string,
-     *         venueId: string,
-     *         venueName: string
-     *     }>
-     * }
-     * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
-     */
-    public function listPitches(string $clubId): array
-    {
-        return $this->call('listPitches', ['clubId' => $clubId], [], null);
-    }
-
-    /**
      * A team's current squad: names and squad numbers only
      *
      * `GET /v1/clubs/{clubId}/teams/{teamId}/squad`
@@ -326,50 +370,6 @@ trait OperationMethods
     }
 
     /**
-     * A pitch's open hours, its booking slots, what is taken and what is free, per date. Never who booked
-     *
-     * `GET /v1/clubs/{clubId}/pitches/{pitchId}/free-busy`
-     *
-     * @param array{
-     *     from?: string,
-     *     to?: string
-     * } $query
-     * @return array{
-     *     days: list<array{
-     *         date: string,
-     *         open: list<array{
-     *             startsAt: string,
-     *             endsAt: string
-     *         }>,
-     *         busy: list<array{
-     *             startsAt: string,
-     *             endsAt: string
-     *         }>,
-     *         free: list<array{
-     *             startsAt: string,
-     *             endsAt: string
-     *         }>,
-     *         slots: list<array{
-     *             startsAt: string,
-     *             endsAt: string,
-     *             free: bool
-     *         }>,
-     *         flexible: array{
-     *             lengths: list<array{
-     *                 lengthMinutes: int,
-     *                 startsAt: list<string>
-     *             }>
-     *         }|null
-     *     }>
-     * }
-     * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
-     */
-    public function pitchFreeBusy(string $clubId, string $pitchId, array $query = []): array
-    {
-        return $this->call('pitchFreeBusy', ['clubId' => $clubId, 'pitchId' => $pitchId], $query, null);
-    }
-
-    /**
      * Record the result of a fixture the club played, as the club's own entry
      *
      * `PUT /v1/clubs/{clubId}/fixtures/{fixtureId}/result`
@@ -402,7 +402,7 @@ trait OperationMethods
      *
      * A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl` (or taken by Direct Debit, where the club offers it), or paid by a link emailed to them. Where the club needs a way to pay first, `paymentRequired` is true and the request waits for one. Needs the club's pitch booking add-on (402 otherwise).
      *
-     * `POST /v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests`
+     * `POST /v1/clubs/{clubId}/facilities/{facilityId}/weekly-requests`
      *
      * @param array{
      *     fromDate: string,
@@ -421,9 +421,9 @@ trait OperationMethods
      * }
      * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
      */
-    public function requestWeeklyPitch(string $clubId, string $pitchId, array $body): array
+    public function requestWeeklyFacility(string $clubId, string $facilityId, array $body): array
     {
-        return $this->call('requestWeeklyPitch', ['clubId' => $clubId, 'pitchId' => $pitchId], [], $body);
+        return $this->call('requestWeeklyFacility', ['clubId' => $clubId, 'facilityId' => $facilityId], [], $body);
     }
 
     /**
