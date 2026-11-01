@@ -12,17 +12,17 @@ final class Operations
     /** @var array<string, array{method: string, path: string}> */
     public const ALL = [
         'addPlayer' => ['method' => 'POST', 'path' => '/v1/clubs/{clubId}/players'],
-        'bookPitch' => ['method' => 'POST', 'path' => '/v1/clubs/{clubId}/pitches/{pitchId}/bookings'],
+        'bookFacility' => ['method' => 'POST', 'path' => '/v1/clubs/{clubId}/facilities/{facilityId}/bookings'],
+        'facilityFreeBusy' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/facilities/{facilityId}/free-busy'],
         'getClub' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}'],
         'getFixture' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/fixtures/{fixtureId}'],
+        'listFacilities' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/facilities'],
+        'listFacilityBookings' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/facilities/{facilityId}/bookings'],
         'listFixtures' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/fixtures'],
-        'listPitchBookings' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/pitches/{pitchId}/bookings'],
-        'listPitches' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/pitches'],
         'listSquad' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/teams/{teamId}/squad'],
         'listTeams' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/teams'],
-        'pitchFreeBusy' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/pitches/{pitchId}/free-busy'],
         'putResult' => ['method' => 'PUT', 'path' => '/v1/clubs/{clubId}/fixtures/{fixtureId}/result'],
-        'requestWeeklyPitch' => ['method' => 'POST', 'path' => '/v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests'],
+        'requestWeeklyFacility' => ['method' => 'POST', 'path' => '/v1/clubs/{clubId}/facilities/{facilityId}/weekly-requests'],
         'setAvailability' => ['method' => 'PUT', 'path' => '/v1/clubs/{clubId}/fixtures/{fixtureId}/availability/{personId}'],
     ];
 }

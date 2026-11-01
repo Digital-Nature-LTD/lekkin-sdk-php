@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 final class LekkinTest extends TestCase
 {
     private const CLUB = '11111111-1111-4111-8111-111111111111';
-    private const PITCH = '22222222-2222-4222-8222-222222222222';
+    private const FACILITY = '22222222-2222-4222-8222-222222222222';
 
     private static StubServer $stub;
 
@@ -108,10 +108,10 @@ final class LekkinTest extends TestCase
     public function testSendsAJsonBodyOnAWriteAndReturnsThe201Body(): void
     {
         self::$stub->reply(['status' => 201, 'body' => ['id' => 'b1', 'status' => 'confirmed']]);
-        $booking = $this->client()->bookPitch(self::CLUB, self::PITCH, ['onDate' => '2026-10-12', 'startsAt' => '18:30', 'endsAt' => '19:30']);
+        $booking = $this->client()->bookFacility(self::CLUB, self::FACILITY, ['onDate' => '2026-10-12', 'startsAt' => '18:30', 'endsAt' => '19:30']);
         $req = self::$stub->lastRequest();
         self::assertSame('POST', $req['method']);
-        self::assertSame('/v1/clubs/' . self::CLUB . '/pitches/' . self::PITCH . '/bookings', $req['uri']);
+        self::assertSame('/v1/clubs/' . self::CLUB . '/facilities/' . self::FACILITY . '/bookings', $req['uri']);
         self::assertSame('application/json', $req['headers']['content-type']);
         self::assertSame(['onDate' => '2026-10-12', 'startsAt' => '18:30', 'endsAt' => '19:30'], json_decode($req['body'], true));
         self::assertSame('b1', $booking['id']);
@@ -120,13 +120,13 @@ final class LekkinTest extends TestCase
     public function testAsksForAWeeklyBookingAndReturnsTheHirersLink(): void
     {
         self::$stub->reply(['status' => 201, 'body' => ['weeks' => 7, 'totalPence' => 31500, 'linkUrl' => 'https://facility.lekkin.app/weekly/tok', 'paymentRequired' => true]]);
-        $asked = $this->client()->requestWeeklyPitch(self::CLUB, self::PITCH, [
+        $asked = $this->client()->requestWeeklyFacility(self::CLUB, self::FACILITY, [
             'fromDate' => '2026-11-07', 'toDate' => '2026-12-19', 'startsAt' => '10:00', 'endsAt' => '11:00',
             'name' => 'Walking Football Group', 'email' => 'organiser@example.com',
         ]);
         $req = self::$stub->lastRequest();
         self::assertSame('POST', $req['method']);
-        self::assertSame('/v1/clubs/' . self::CLUB . '/pitches/' . self::PITCH . '/weekly-requests', $req['uri']);
+        self::assertSame('/v1/clubs/' . self::CLUB . '/facilities/' . self::FACILITY . '/weekly-requests', $req['uri']);
         self::assertSame(7, $asked['weeks']);
         self::assertSame('https://facility.lekkin.app/weekly/tok', $asked['linkUrl']);
         self::assertTrue($asked['paymentRequired']);
@@ -175,7 +175,7 @@ final class LekkinTest extends TestCase
     {
         self::$stub->reply(['status' => 409, 'body' => ['statusCode' => 409, 'error' => 'Conflict', 'message' => 'That slot is already booked']]);
         try {
-            $this->client()->bookPitch(self::CLUB, self::PITCH, ['onDate' => '2026-10-12', 'startsAt' => '18:30', 'endsAt' => '19:30']);
+            $this->client()->bookFacility(self::CLUB, self::FACILITY, ['onDate' => '2026-10-12', 'startsAt' => '18:30', 'endsAt' => '19:30']);
             self::fail('should have thrown');
         } catch (LekkinException $e) {
             self::assertSame(409, $e->getStatus());
@@ -202,7 +202,7 @@ final class LekkinTest extends TestCase
     {
         self::$stub->reply(['status' => 502, 'raw' => 'Bad Gateway']);
         try {
-            $this->client()->listPitches(self::CLUB);
+            $this->client()->listFacilities(self::CLUB);
             self::fail('should have thrown');
         } catch (LekkinException $e) {
             self::assertSame(502, $e->getStatus());
