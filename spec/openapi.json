@@ -1675,6 +1675,142 @@
                 }
             }
         },
+        "/v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests": {
+            "post": {
+                "operationId": "requestWeeklyPitch",
+                "summary": "Ask for the same slot every week, for the club to approve",
+                "description": "A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl`, or paid by a link emailed to them. Needs the club's pitch booking add-on (402 otherwise).",
+                "tags": [
+                    "Pitches"
+                ],
+                "parameters": [
+                    {
+                        "name": "clubId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "pitchId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "format": "uuid",
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "additionalProperties": false,
+                                "type": "object",
+                                "required": [
+                                    "fromDate",
+                                    "toDate",
+                                    "startsAt",
+                                    "endsAt",
+                                    "name",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "fromDate": {
+                                        "format": "date",
+                                        "type": "string"
+                                    },
+                                    "toDate": {
+                                        "format": "date",
+                                        "type": "string"
+                                    },
+                                    "startsAt": {
+                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                                        "description": "24-hour, e.g. 18:30",
+                                        "type": "string"
+                                    },
+                                    "endsAt": {
+                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+                                        "description": "24-hour, e.g. 18:30",
+                                        "type": "string"
+                                    },
+                                    "name": {
+                                        "minLength": 1,
+                                        "maxLength": 200,
+                                        "description": "The hirer, as the club will see them",
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "format": "email",
+                                        "maxLength": 320,
+                                        "description": "Where the club's answer and the hirer's link are sent",
+                                        "type": "string"
+                                    },
+                                    "message": {
+                                        "maxLength": 2000,
+                                        "type": "string"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "OK",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "required": [
+                                        "weeks",
+                                        "totalPence",
+                                        "linkUrl"
+                                    ],
+                                    "properties": {
+                                        "weeks": {
+                                            "description": "How many weeks were asked for",
+                                            "type": "integer"
+                                        },
+                                        "totalPence": {
+                                            "description": "Every week at the club's rates; null when nothing is priced",
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "linkUrl": {
+                                            "description": "The hirer's own page for this weekly booking: save a card, withdraw the request, cancel weeks. Give it to the hirer; it's also in the club's answer by email.",
+                                            "anyOf": [
+                                                {
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthorized"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    }
+                }
+            }
+        },
         "/v1/clubs/{clubId}/players": {
             "post": {
                 "operationId": "addPlayer",

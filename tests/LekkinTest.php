@@ -117,6 +117,20 @@ final class LekkinTest extends TestCase
         self::assertSame('b1', $booking['id']);
     }
 
+    public function testAsksForAWeeklyBookingAndReturnsTheHirersLink(): void
+    {
+        self::$stub->reply(['status' => 201, 'body' => ['weeks' => 7, 'totalPence' => 31500, 'linkUrl' => 'https://facility.lekkin.app/weekly/tok']]);
+        $asked = $this->client()->requestWeeklyPitch(self::CLUB, self::PITCH, [
+            'fromDate' => '2026-11-07', 'toDate' => '2026-12-19', 'startsAt' => '10:00', 'endsAt' => '11:00',
+            'name' => 'Walking Football Group', 'email' => 'organiser@example.com',
+        ]);
+        $req = self::$stub->lastRequest();
+        self::assertSame('POST', $req['method']);
+        self::assertSame('/v1/clubs/' . self::CLUB . '/pitches/' . self::PITCH . '/weekly-requests', $req['uri']);
+        self::assertSame(7, $asked['weeks']);
+        self::assertSame('https://facility.lekkin.app/weekly/tok', $asked['linkUrl']);
+    }
+
     public function testEscapesPathParameters(): void
     {
         self::$stub->reply(['status' => 200, 'body' => new \stdClass()]);

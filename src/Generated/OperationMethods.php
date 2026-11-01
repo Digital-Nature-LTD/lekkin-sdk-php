@@ -398,6 +398,34 @@ trait OperationMethods
     }
 
     /**
+     * Ask for the same slot every week, for the club to approve
+     *
+     * A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl`, or paid by a link emailed to them. Needs the club's pitch booking add-on (402 otherwise).
+     *
+     * `POST /v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests`
+     *
+     * @param array{
+     *     fromDate: string,
+     *     toDate: string,
+     *     startsAt: string,
+     *     endsAt: string,
+     *     name: string,
+     *     email: string,
+     *     message?: string
+     * } $body
+     * @return array{
+     *     weeks: int,
+     *     totalPence: int|null,
+     *     linkUrl: string|null
+     * }
+     * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
+     */
+    public function requestWeeklyPitch(string $clubId, string $pitchId, array $body): array
+    {
+        return $this->call('requestWeeklyPitch', ['clubId' => $clubId, 'pitchId' => $pitchId], [], $body);
+    }
+
+    /**
      * Say whether a player in the club's squad can play in a fixture
      *
      * `PUT /v1/clubs/{clubId}/fixtures/{fixtureId}/availability/{personId}`

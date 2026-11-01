@@ -22,6 +22,7 @@ final class Operations
         'listTeams' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/teams'],
         'pitchFreeBusy' => ['method' => 'GET', 'path' => '/v1/clubs/{clubId}/pitches/{pitchId}/free-busy'],
         'putResult' => ['method' => 'PUT', 'path' => '/v1/clubs/{clubId}/fixtures/{fixtureId}/result'],
+        'requestWeeklyPitch' => ['method' => 'POST', 'path' => '/v1/clubs/{clubId}/pitches/{pitchId}/weekly-requests'],
         'setAvailability' => ['method' => 'PUT', 'path' => '/v1/clubs/{clubId}/fixtures/{fixtureId}/availability/{personId}'],
     ];
 }
