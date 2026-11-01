@@ -66,7 +66,7 @@ trait OperationMethods
     /**
      * Book a free slot on one of the club's pitches
      *
-     * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `facilityFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's pitch booking add-on (402 otherwise).
+     * Confirmed at once and priced at the club's rates. The time must be exactly one of the pitch's booking slots, start and end, as `facilityFreeBusy` lists them in `slots` (or, for a FLEXIBLE pitch, a length and start it lists in `flexible.lengths`): refused (400) otherwise, as unlike somebody at the club an integration cannot book off them, and (409) if the slot is taken. Needs the club's facility booking add-on (402 otherwise).
      *
      * `POST /v1/clubs/{clubId}/facilities/{facilityId}/bookings`
      *
@@ -400,7 +400,7 @@ trait OperationMethods
     /**
      * Ask for the same slot every week, for the club to approve
      *
-     * A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl` (or taken by Direct Debit, where the club offers it), or paid by a link emailed to them. Where the club needs a way to pay first, `paymentRequired` is true and the request waits for one. Needs the club's pitch booking add-on (402 otherwise).
+     * A hirer asking for one slot every week from `fromDate` (whose weekday it is) to `toDate`, as the club's own booking widget asks: a REQUEST the club approves or declines in Facilities, never a booking yet. Every week must be one of the pitch's slots as a hirer may book them (400 otherwise, naming the week), and free (409, naming the first taken). Each week is priced when asked, and on its day charged to a card the hirer saves from `linkUrl` (or taken by Direct Debit, where the club offers it), or paid by a link emailed to them. Where the club needs a way to pay first, `paymentRequired` is true and the request waits for one. Needs the club's facility booking add-on (402 otherwise).
      *
      * `POST /v1/clubs/{clubId}/facilities/{facilityId}/weekly-requests`
      *
