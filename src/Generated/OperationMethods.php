@@ -226,7 +226,27 @@ trait OperationMethods
      *         id: string,
      *         name: string,
      *         venueId: string,
-     *         venueName: string
+     *         venueName: string,
+     *         media: list<array{
+     *             id: string,
+     *             kind: 'photo'|'video',
+     *             url: string|null,
+     *             thumbUrl: string|null,
+     *             width: int|null,
+     *             height: int|null,
+     *             youtubeId: string|null,
+     *             caption: string|null
+     *         }>,
+     *         venueMedia: list<array{
+     *             id: string,
+     *             kind: 'photo'|'video',
+     *             url: string|null,
+     *             thumbUrl: string|null,
+     *             width: int|null,
+     *             height: int|null,
+     *             youtubeId: string|null,
+     *             caption: string|null
+     *         }>
      *     }>
      * }
      * @throws \Lekkin\Sdk\LekkinException when the API answers with an error status
