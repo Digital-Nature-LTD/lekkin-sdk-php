@@ -163,6 +163,21 @@ if ($day['flexible'] !== null) {
 
 For a pitch let by slots, `flexible` is `null`.
 
+**The same slot every week**, as a hirer asks through the club's own booking widget: a request the club approves or declines, never a booking yet. Every week is checked first; one that isn't a slot is a `400`, one already taken a `409`, each naming the week.
+
+```php
+$asked = $lekkin->requestWeeklyPitch($clubId, $pitchId, [
+    'fromDate' => '2026-11-07', // the weekday every week falls on
+    'toDate' => '2026-12-19',
+    'startsAt' => '10:00',
+    'endsAt' => '11:00',
+    'name' => 'Walking Football Group',
+    'email' => 'organiser@example.com',
+]);
+// $asked['weeks'], $asked['totalPence'], and $asked['linkUrl']: the hirer's own
+// page, where they save a card (each week is charged on its day), withdraw, or cancel weeks.
+```
+
 Every method carries the spec's summary as its PHPDoc. `$lekkin->call('getClub',
 ['clubId' => $clubId])` is the same call by name.
 
