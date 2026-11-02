@@ -24,4 +24,6 @@ updates:
       security:
         applies-to: security-updates
         update-types: [minor, patch]
-    open-pull-requests-limit: 5
+    # Majors wait for a person and count towards this; at 5 they filled it and
+    # blocked the weekly group (lekkin#997).
+    open-pull-requests-limit: 15
