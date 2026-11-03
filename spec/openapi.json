@@ -62,6 +62,7 @@
                                             ]
                                         },
                                         "sport": {
+                                            "description": "What the club plays: `football`, `netball` or `rugby_union`. More sports may be added, so treat a value you don't know as a sport you don't yet show.",
                                             "type": "string"
                                         },
                                         "colours": {
@@ -2282,6 +2283,7 @@
                                                         "type": "string"
                                                     },
                                                     "sport": {
+                                                        "description": "What the team plays, as on its club: `football`, `netball` or `rugby_union`",
                                                         "type": "string"
                                                     }
                                                 }

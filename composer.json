@@ -3,7 +3,7 @@
     "description": "PHP client for the LEKKIN public API (/v1)",
     "type": "library",
     "license": "proprietary",
-    "keywords": ["lekkin", "football", "grassroots", "api", "sdk"],
+    "keywords": ["lekkin", "football", "netball", "rugby", "grassroots", "sports clubs", "api", "sdk"],
     "require": {
         "php": ">=8.1",
         "ext-json": "*",
