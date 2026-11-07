@@ -533,8 +533,8 @@
                                         "type": "string"
                                     },
                                     "endsAt": {
-                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                                        "description": "24-hour, e.g. 18:30",
+                                        "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
+                                        "description": "24-hour, e.g. 18:30, or 24:00 for midnight at the end of the day",
                                         "type": "string"
                                     },
                                     "title": {
@@ -880,8 +880,8 @@
                                         "type": "string"
                                     },
                                     "endsAt": {
-                                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
-                                        "description": "24-hour, e.g. 18:30",
+                                        "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
+                                        "description": "24-hour, e.g. 18:30, or 24:00 for midnight at the end of the day",
                                         "type": "string"
                                     },
                                     "name": {

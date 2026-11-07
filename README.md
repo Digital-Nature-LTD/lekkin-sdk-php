@@ -159,7 +159,7 @@ $booking = $lekkin->bookFacility($clubId, $facilityId, [
 ]);
 ```
 
-A time that isn't one of the facility's slots is refused with a `400`, and a taken slot with a `409`. Slots are set by the club (each set of hours has its own length and a gap between slots), so read them rather than assuming hours.
+A time that isn't one of the facility's slots is refused with a `400`, and a taken slot with a `409`. A booking that runs to midnight ends at `24:00` (never a start); read it as the end of that day, which is 00:00 on the next. Slots are set by the club (each set of hours has its own length and a gap between slots), so read them rather than assuming hours.
 
 **A flexible facility** has no slots: it is open for a window and booked at a start and length the hirer chooses, within the club's rules (a shortest and longest booking, the lengths offered, the mark starts snap to, and a gap kept between bookings). Its days carry `flexible['lengths']`: each length it offers, with the start times still free.
 
