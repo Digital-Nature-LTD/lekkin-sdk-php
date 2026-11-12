@@ -1300,6 +1300,9 @@
                                                                     "afterExtraTime",
                                                                     "homePenalties",
                                                                     "awayPenalties",
+                                                                    "homeTries",
+                                                                    "awayTries",
+                                                                    "awardedTo",
                                                                     "trust"
                                                                 ],
                                                                 "properties": {
@@ -1326,6 +1329,44 @@
                                                                         "anyOf": [
                                                                             {
                                                                                 "type": "integer"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "homeTries": {
+                                                                        "description": "Rugby union: the home side’s tries, which a league’s try bonus counts. Null in other sports, or when not recorded.",
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "awayTries": {
+                                                                        "description": "Rugby union: the away side’s tries. Null in other sports, or when not recorded.",
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "awardedTo": {
+                                                                        "description": "A walkover: the side awarded the match, recorded 0–0. Null for a match played.",
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "const": "home",
+                                                                                "type": "string"
+                                                                            },
+                                                                            {
+                                                                                "const": "away",
+                                                                                "type": "string"
                                                                             },
                                                                             {
                                                                                 "type": "null"
@@ -1659,6 +1700,9 @@
                                                         "afterExtraTime",
                                                         "homePenalties",
                                                         "awayPenalties",
+                                                        "homeTries",
+                                                        "awayTries",
+                                                        "awardedTo",
                                                         "trust"
                                                     ],
                                                     "properties": {
@@ -1685,6 +1729,44 @@
                                                             "anyOf": [
                                                                 {
                                                                     "type": "integer"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "homeTries": {
+                                                            "description": "Rugby union: the home side’s tries, which a league’s try bonus counts. Null in other sports, or when not recorded.",
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "integer"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "awayTries": {
+                                                            "description": "Rugby union: the away side’s tries. Null in other sports, or when not recorded.",
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "integer"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "awardedTo": {
+                                                            "description": "A walkover: the side awarded the match, recorded 0–0. Null for a match played.",
+                                                            "anyOf": [
+                                                                {
+                                                                    "const": "home",
+                                                                    "type": "string"
+                                                                },
+                                                                {
+                                                                    "const": "away",
+                                                                    "type": "string"
                                                                 },
                                                                 {
                                                                     "type": "null"
@@ -1915,6 +1997,37 @@
                                             "null"
                                         ],
                                         "minimum": 0
+                                    },
+                                    "homeTries": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 99
+                                    },
+                                    "awayTries": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 99
+                                    },
+                                    "awardedTo": {
+                                        "anyOf": [
+                                            {
+                                                "const": "home",
+                                                "type": "string"
+                                            },
+                                            {
+                                                "const": "away",
+                                                "type": "string"
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
                                     }
                                 }
                             }
@@ -1934,6 +2047,9 @@
                                         "afterExtraTime",
                                         "homePenalties",
                                         "awayPenalties",
+                                        "homeTries",
+                                        "awayTries",
+                                        "awardedTo",
                                         "trust",
                                         "outcome"
                                     ],
@@ -1961,6 +2077,44 @@
                                             "anyOf": [
                                                 {
                                                     "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "homeTries": {
+                                            "description": "Rugby union: the home side’s tries, which a league’s try bonus counts. Null in other sports, or when not recorded.",
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "awayTries": {
+                                            "description": "Rugby union: the away side’s tries. Null in other sports, or when not recorded.",
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "awardedTo": {
+                                            "description": "A walkover: the side awarded the match, recorded 0–0. Null for a match played.",
+                                            "anyOf": [
+                                                {
+                                                    "const": "home",
+                                                    "type": "string"
+                                                },
+                                                {
+                                                    "const": "away",
+                                                    "type": "string"
                                                 },
                                                 {
                                                     "type": "null"

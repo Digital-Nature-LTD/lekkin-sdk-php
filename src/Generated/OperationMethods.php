@@ -206,6 +206,9 @@ trait OperationMethods
      *         afterExtraTime: bool,
      *         homePenalties: int|null,
      *         awayPenalties: int|null,
+     *         homeTries: int|null,
+     *         awayTries: int|null,
+     *         awardedTo: 'home'|'away'|null,
      *         trust: string
      *     }|null
      * }
@@ -336,6 +339,9 @@ trait OperationMethods
      *             afterExtraTime: bool,
      *             homePenalties: int|null,
      *             awayPenalties: int|null,
+     *             homeTries: int|null,
+     *             awayTries: int|null,
+     *             awardedTo: 'home'|'away'|null,
      *             trust: string
      *         }|null
      *     }>
@@ -399,7 +405,10 @@ trait OperationMethods
      *     awayScore: int,
      *     afterExtraTime?: bool,
      *     homePenalties?: int|null,
-     *     awayPenalties?: int|null
+     *     awayPenalties?: int|null,
+     *     homeTries?: int|null,
+     *     awayTries?: int|null,
+     *     awardedTo?: 'home'|'away'|null
      * } $body
      * @return array{
      *     homeScore: int,
@@ -407,6 +416,9 @@ trait OperationMethods
      *     afterExtraTime: bool,
      *     homePenalties: int|null,
      *     awayPenalties: int|null,
+     *     homeTries: int|null,
+     *     awayTries: int|null,
+     *     awardedTo: 'home'|'away'|null,
      *     trust: string,
      *     outcome: 'submitted'|'amended'|'confirmed'|'unchanged'
      * }
