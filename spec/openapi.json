@@ -1302,6 +1302,8 @@
                                                                     "awayPenalties",
                                                                     "homeTries",
                                                                     "awayTries",
+                                                                    "homePlayersFielded",
+                                                                    "awayPlayersFielded",
                                                                     "awardedTo",
                                                                     "trust"
                                                                 ],
@@ -1348,6 +1350,28 @@
                                                                     },
                                                                     "awayTries": {
                                                                         "description": "Rugby union: the away side’s tries. Null in other sports, or when not recorded.",
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "homePlayersFielded": {
+                                                                        "description": "Players the home side fielded, as given with the result, for a league’s full-side bonus. A side’s team sheet in LEKKIN counts first. Null when not given.",
+                                                                        "anyOf": [
+                                                                            {
+                                                                                "type": "integer"
+                                                                            },
+                                                                            {
+                                                                                "type": "null"
+                                                                            }
+                                                                        ]
+                                                                    },
+                                                                    "awayPlayersFielded": {
+                                                                        "description": "Players the away side fielded, as given with the result. Null when not given.",
                                                                         "anyOf": [
                                                                             {
                                                                                 "type": "integer"
@@ -1702,6 +1726,8 @@
                                                         "awayPenalties",
                                                         "homeTries",
                                                         "awayTries",
+                                                        "homePlayersFielded",
+                                                        "awayPlayersFielded",
                                                         "awardedTo",
                                                         "trust"
                                                     ],
@@ -1748,6 +1774,28 @@
                                                         },
                                                         "awayTries": {
                                                             "description": "Rugby union: the away side’s tries. Null in other sports, or when not recorded.",
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "integer"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "homePlayersFielded": {
+                                                            "description": "Players the home side fielded, as given with the result, for a league’s full-side bonus. A side’s team sheet in LEKKIN counts first. Null when not given.",
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "integer"
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "awayPlayersFielded": {
+                                                            "description": "Players the away side fielded, as given with the result. Null when not given.",
                                                             "anyOf": [
                                                                 {
                                                                     "type": "integer"
@@ -2014,6 +2062,22 @@
                                         "minimum": 0,
                                         "maximum": 99
                                     },
+                                    "homePlayersFielded": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 30
+                                    },
+                                    "awayPlayersFielded": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 30
+                                    },
                                     "awardedTo": {
                                         "anyOf": [
                                             {
@@ -2049,6 +2113,8 @@
                                         "awayPenalties",
                                         "homeTries",
                                         "awayTries",
+                                        "homePlayersFielded",
+                                        "awayPlayersFielded",
                                         "awardedTo",
                                         "trust",
                                         "outcome"
@@ -2096,6 +2162,28 @@
                                         },
                                         "awayTries": {
                                             "description": "Rugby union: the away side’s tries. Null in other sports, or when not recorded.",
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "homePlayersFielded": {
+                                            "description": "Players the home side fielded, as given with the result, for a league’s full-side bonus. A side’s team sheet in LEKKIN counts first. Null when not given.",
+                                            "anyOf": [
+                                                {
+                                                    "type": "integer"
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "awayPlayersFielded": {
+                                            "description": "Players the away side fielded, as given with the result. Null when not given.",
                                             "anyOf": [
                                                 {
                                                     "type": "integer"
