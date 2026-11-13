@@ -123,6 +123,11 @@ A rugby result also carries `homeTries` and `awayTries`, and `awardedTo` for a
 walkover (the side awarded the match, recorded 0–0). They are `null` in other
 sports, or when not recorded.
 
+In a league that gives a bonus for fielding a full side (the RFU's 15 at women's
+Level 5 and below), send `homePlayersFielded` and `awayPlayersFielded` for a side
+whose team sheet isn't in LEKKIN. A side's team sheet counts first. Both are `null`
+when not given.
+
 ### Availability
 
 ```php
