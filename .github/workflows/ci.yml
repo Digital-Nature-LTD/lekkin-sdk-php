@@ -9,11 +9,21 @@ on:
     branches: [main]
 
 jobs:
+  # Where the jobs run: the laptop when it's on and free, else the usual runner
+  # (lekkin#1227, the shared pick-runner.yml in the lekkin repo).
+  pick:
+    if: ${{ !github.event.pull_request.draft }}
+    uses: Digital-Nature-LTD/lekkin/.github/workflows/pick-runner.yml@main
+    with:
+      heartbeat: ${{ vars.CI_LAPTOP_RUNNERS }}
+      fallback: ubuntu-latest
+
   test:
     if: ${{ !github.event.pull_request.draft }}
     name: Analyse & test (PHP ${{ matrix.php }})
     # CI, not a deploy: GitHub-hosted, so it never queues a deploy on our runner.
-    runs-on: ubuntu-latest
+    needs: pick
+    runs-on: ${{ fromJSON(needs.pick.outputs.runner) }}
     strategy:
       matrix:
         php: ['8.1', '8.3', '8.4']
