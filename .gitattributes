@@ -1,0 +1,10 @@
+# Left out of the package Composer installs (Packagist's zip is GitHub's
+# archive of the tag): only src/, composer.json, the README and LICENSE ship.
+/.github         export-ignore
+/scripts         export-ignore
+/spec            export-ignore
+/tests           export-ignore
+/.gitattributes  export-ignore
+/.gitignore      export-ignore
+/phpstan.neon    export-ignore
+/phpunit.xml     export-ignore

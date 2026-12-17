@@ -1,5 +1,7 @@
-# Dependabot auto-merge (lekkin#976): why these values is in the README of
-# Digital-Nature-LTD/shared-workflows, whose template this follows.
+# Dependabot raises a weekly PR of minor and patch updates, and each major on
+# its own. This repo is public, so a person merges them: the shared auto-merge
+# workflow (Digital-Nature-LTD/shared-workflows) is in a private repo, which a
+# public repo's workflows can't call. The values follow that repo's template.
 version: 2
 updates:
   - package-ecosystem: composer
