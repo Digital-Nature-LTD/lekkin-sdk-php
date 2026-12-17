@@ -13,8 +13,8 @@ Psalm and your editor check what you send and read. PHP 8.1+.
 
 ## Install
 
-The package is not on Packagist yet (see [Publishing](#publishing)). Install it
-from GitHub; you need read access to this repository while it is private.
+The package isn't on Packagist yet (see [Publishing](#publishing)). Until it
+is, install it from GitHub:
 
 ```json
 {
@@ -25,7 +25,7 @@ from GitHub; you need read access to this repository while it is private.
 ```
 
 ```bash
-composer require lekkin/sdk:^1.0
+composer require lekkin/sdk:^2.4
 ```
 
 It talks HTTP through any **PSR-18 client**. If you already have one (Guzzle,
@@ -68,7 +68,7 @@ use Lekkin\Sdk\Environment;
 new Lekkin($apiKey, Environment::Sandbox);
 
 // Any other URL: a local API, a proxy, a test stub.
-new Lekkin($apiKey, baseUrl: 'https://api.lekkin.local');
+new Lekkin($apiKey, baseUrl: 'http://localhost:8080');
 ```
 
 Pass `httpClient:` (and `requestFactory:` / `streamFactory:`) to choose the
@@ -249,12 +249,16 @@ which cannot be redeployed when LEKKIN changes its mind. Within `/v1`:
 
 ## Versions
 
-This package's **major version is the API version**: `1.x` talks to `/v1`. A
-`/v2` would be `2.0.0` of this package.
+Every `2.x` release talks to `/v1`, and versions follow semantic versioning:
 
-Within `1.x`, a **minor** release follows the `/v1` spec growing (a new
-operation or field), and a **patch** release fixes the client itself. As the
-spec only grows, upgrading within `1.x` never breaks your code.
+- a **minor** release follows the `/v1` spec growing (a new operation or
+  field);
+- a **patch** release fixes the client or its packaging;
+- a **major** release changes the client in a way that can break your code.
+  `2.0.0` was one: pitches became facilities, and their methods were renamed.
+
+As the spec only grows, upgrading within a major version never breaks your
+code. A new API version (`/v2`) would be a new major version of this package.
 
 ## Development
 
@@ -281,6 +285,19 @@ Then read the diff and release per [Versions](#versions). CI fails if
 
 ## Publishing
 
-Not yet. There is no release job: the package will be published to Packagist
-as `lekkin/sdk` when this repository goes public. Until then, install from
-GitHub as above.
+Packagist reads this repository through its GitHub integration, so there is no
+release job and no secret here:
+
+1. Merge the change, and bump nothing: `composer.json` has no `version` on
+   purpose, because Packagist takes it from the tag.
+2. Tag the merge commit `v<version>` (see [Versions](#versions)) and push the
+   tag.
+3. Packagist picks the tag up within minutes. Check the new version shows on
+   [Packagist](https://packagist.org/packages/lekkin/sdk).
+
+It isn't on Packagist yet: the first release waits for the package to be
+submitted there.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
