@@ -13,20 +13,11 @@ Psalm and your editor check what you send and read. PHP 8.1+.
 
 ## Install
 
-The package isn't on Packagist yet (see [Publishing](#publishing)). Until it
-is, install it from GitHub:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/Digital-Nature-LTD/lekkin-sdk-php" }
-    ]
-}
-```
-
 ```bash
-composer require lekkin/sdk:^2.4
+composer require lekkin/sdk
 ```
+
+It's on [Packagist](https://packagist.org/packages/lekkin/sdk).
 
 It talks HTTP through any **PSR-18 client**. If you already have one (Guzzle,
 Symfony HttpClient with `nyholm/psr7`, …) it is found automatically; otherwise
@@ -294,9 +285,6 @@ release job and no secret here:
    tag.
 3. Packagist picks the tag up within minutes. Check the new version shows on
    [Packagist](https://packagist.org/packages/lekkin/sdk).
-
-It isn't on Packagist yet: the first release waits for the package to be
-submitted there.
 
 ## Licence
 
